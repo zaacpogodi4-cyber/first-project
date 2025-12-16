@@ -1,0 +1,79 @@
+﻿/* ================================
+   Негизги стилдер
+================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f4f4;
+    color: #333;
+    line-height: 1.6;
+    padding: 20px;
+}
+
+/* ================================
+   Header (капа бөлүгү)
+================================ */
+
+header {
+    background: #007BFF;
+    color: white;
+    padding: 20px 0;
+    text-align: center;
+}
+
+    header h1 {
+        font-size: 2.2em;
+    }
+
+/* ================================
+   Навигация
+================================ */
+
+nav {
+    background: #0056b3;
+    padding: 10px;
+    text-align: center;
+}
+
+    nav a {
+        color: white;
+        padding: 10px 15px;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+        nav a:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+        }
+
+/* ================================
+   Контент
+================================ */
+
+.container {
+    max-width: 1000px;
+    margin: 20px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+/* ================================
+   Бут (footer)
+================================ */
+
+footer {
+    text-align: center;
+    margin-top: 20px;
+    padding: 15px;
+    background: #007BFF;
+    color: white;
+    border-radius: 5px;
+}

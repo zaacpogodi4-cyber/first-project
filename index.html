@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Store — Магазин электроники (Финальная сборка)</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    
+    <style>
+        /* --- CSS Переменные (Упрощенная, одна тема - синяя) --- */
+        :root {
+            --primary-color: #0078d7; 
+            --secondary-color: #005fa3; 
+            --accent-color: #ffdd00; 
+            --header-bg: var(--primary-color);
+            --button-bg: var(--primary-color);
+            --button-hover-bg: var(--secondary-color);
+            --text-color: #333;
+            --bg-light: #f0f2f5;
+            --bg-white: #fff;
+        }
+
+        /* Общие стили */
+        body { font-family: 'Roboto', Arial, sans-serif; margin:0; background:var(--bg-light); color:var(--text-color); scroll-behavior:smooth; }
+        
+        header { 
+            background: var(--header-bg); 
+            color:#fff; padding:15px 30px; 
+            display:flex; justify-content:space-between; 
+            align-items:center; position:sticky; top:0; 
+            box-shadow:0 4px 10px rgba(0,0,0,0.2); 
+            z-index: 1000; 
+        }
+        nav a { color:#fff; margin:0 12px; text-decoration:none; font-weight:600; transition:color 0.3s; }
+        nav a:hover { color: var(--accent-color); }
+
+        /* Стиль для кнопки авторизации в шапке */
+        #auth-status-btn { 
+            background: none; 
+            border: 2px solid #fff; 
+            color: #fff; 
+            padding: 8px 15px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            transition: background 0.3s, border-color 0.3s;
+        }
+        #auth-status-btn:hover { background: var(--secondary-color); border-color: var(--secondary-color); }
+        .logged-in-btn {
+            border-color: var(--accent-color) !important;
+        }
+
+        main { padding:20px; }
+        section { background:var(--bg-white); margin:20px 0; padding:20px; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.1); }
+        section h2 { margin-top:0; color: var(--primary-color); }
+
+        /* --- СТИЛИ ДЛЯ СЛАЙДЕРА (КАРУСЕЛИ) --- */
+        #home { 
+            background: none !important; 
+            box-shadow: none !important;
+            padding: 0 !important;
+        }
+        .slider-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            background: #222; /* Темный фон для слайдера, как на макете */
+        }
+        
+        .slides {
+            display: flex;
+            transition: transform 0.5s ease-in-out;
+        }
+        
+        .slide {
+            min-width: 100%;
+            height: 400px;
+            position: relative;
+            box-sizing: border-box;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .slide-content {
+            flex: 1;
+            padding: 0 30px;
+            color: #fff;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.7);
+        }
+        .slide-content h3 { font-size: 2.5em; margin-bottom: 5px; color: var(--accent-color); }
+        .slide-content p { font-size: 1.2em; }
+        
+        .slide img {
+            max-width: 40%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+        
+        /* Кнопки навигации (Точки) */
+        .slider-dots {
+            text-align: center;
+            padding: 10px 0;
+            background: #222; 
+        }
+        .dot {
+            height: 10px;
+            width: 10px;
+            margin: 0 5px;
+            background-color: #555;
+            border-radius: 50%;
+            display: inline-block;
+            transition: background-color 0.3s, transform 0.3s;
+            cursor: pointer;
+        }
+        .dot.active {
+            background-color: var(--primary-color);
+            transform: scale(1.2);
+        }
+
+        /* --- Стили для ВАЖНЫХ ФУНКЦИЙ и Товаров (без изменений) --- */
+        .home-content {
+            padding: 20px;
+            background: var(--bg-white);
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
+            margin-top: 20px; 
+        }
+        .product-features { display: flex; justify-content: space-around; gap: 15px; margin-bottom: 30px; padding: 15px; background: #e9ecef; border-radius: 8px; }
+        .feature-box { text-align: center; flex-grow: 1; padding: 10px; }
+        .feature-box i { font-size: 24px; color: var(--primary-color); margin-bottom: 5px; display: block; }
+        .feature-box p { font-size: 14px; font-weight: 600; margin: 0; color: #555; }
+        .products { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:20px; }
+        .product-card { background:var(--bg-white); border-radius:12px; overflow:hidden; box-shadow:0 4px 12px rgba(0,0,0,0.1); transition:transform 0.3s; padding:15px; }
+        .product-card:hover { transform:translateY(-8px); }
+        .product-card img { width:100%; height:160px; object-fit:contain; border-radius:8px; }
+        .product-card h3 { margin:10px 0; }
+        .price { font-weight:bold; margin-bottom:8px; }
+        button { background: var(--button-bg); color:#fff; border:none; padding:10px 15px; margin:4px 0; border-radius:6px; cursor:pointer; transition:background 0.3s; }
+        button:hover { background: var(--button-hover-bg); }
+        .remove-btn { background:#e74c3c !important; }
+        .remove-btn:hover { background:#c0392b !important; }
+        #cart .cart-item { display:flex; justify-content:space-between; margin:8px 0; border-bottom: 1px dashed #ccc; padding-bottom: 5px; }
+        .success { background:#e6ffed; border:1px solid #a1e8b9; color:#1a7f3c; padding:10px; border-radius:6px; margin-top:10px; display:none; }
+        footer { background:#222; color:#fff; text-align:center; padding:15px; margin-top:30px; }
+        .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.6); padding-top: 60px; }
+        .modal-content { background-color: #fefefe; margin: 5% auto; padding: 30px; border: 1px solid #888; width: 90%; max-width: 400px; border-radius: 12px; position: relative; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .close-btn { color: #aaa; float: right; font-size: 28px; font-weight: bold; }
+        .close-btn:hover { color: #000; }
+        .auth-form label { display: block; margin: 10px 0 5px; font-weight: 600; color: #444; }
+        .auth-form input[type="email"], .auth-form input[type="password"] { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        .auth-form button { width: 100%; padding: 12px; font-size: 1.1em; margin-top: 10px; }
+        .switch-auth { text-align: center; margin-top: 15px; font-size: 0.9em; color: #777; }
+        .switch-auth a { color: var(--primary-color); text-decoration: none; cursor: pointer; font-weight: 600; }
+        .auth-message { padding: 10px; border-radius: 4px; margin-bottom: 15px; text-align: center; display: none; }
+        .auth-message.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .auth-message.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        #register-form, #login-form { display: none; }
+        
+        /* Адаптивность для слайдера */
+        @media (max-width: 768px) {
+            .slide {
+                flex-direction: column;
+                height: auto;
+                padding: 10px;
+            }
+            .slide img {
+                max-width: 80%;
+                max-height: 200px;
+                margin-top: 15px;
+            }
+            .slide-content {
+                padding: 0 10px;
+            }
+            .slide-content h3 { font-size: 1.8em; }
+            .slide-content p { font-size: 1em; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>IT Store</h1>
+        <nav>
+            <a href="#home">Главное</a>
+            <a href="#catalog">Каталог</a>
+            <a href="#cart">Корзина</a>
+            <a href="#about">О нас</a>
+            <a href="#contacts">Контакты</a>
+        </nav>
+        
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <button id="auth-status-btn" onclick="showAuthModal()">
+                Войти / Регистрация
+            </button>
+            <div id="cart-count" style="font-weight: 600;">🛒 0</div>
+        </div>
+    </header>
+
+    <main>
+        <section id="home">
+            <h2>Главные предложения</h2>
+            
+            <div class="slider-container">
+                <div class="slides" id="slider-slides">
+                    <div class="slide">
+                        <div class="slide-content">
+                            <h3>Специальное предложение!</h3>
+                            <p>Lenovo IdeaPad 5 со скидкой 15% только для новых пользователей.</p>
+                            <button onclick="document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' })">Смотреть в каталоге</button>
+                        </div>
+                        <img src="https://c.pxhere.com/photos/bf/b7/equipment_len_camera_vintage_photographic_equipment-88121.jpg!d" alt="Ноутбук Lenovo IdeaPad">
+                    </div>
+
+                    <div class="slide">
+                        <div class="slide-content">
+                            <h3>Новинка: Samsung Galaxy S23 Ultra</h3>
+                            <p>Революционная камера и максимальная производительность. Успейте заказать!</p>
+                            <button onclick="document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' })">Подробнее</button>
+                        </div>
+                        <img src="https://img.freepik.com/fotos-premium/vista-camara-vintage-filtros_56619-61.jpg?w=2000" alt="Samsung Galaxy S23 Ultra">
+                    </div>
+
+                    <div class="slide">
+                        <div class="slide-content">
+                            <h3>Игровые аксессуары</h3>
+                            <p>Механические клавиатуры и мыши от ведущих производителей со скидкой до 20%.</p>
+                            <button onclick="document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' })">Все аксессуары</button>
+                        </div>
+                        <img src="https://primeclass.io/journal/ru/content/images/2021/03/DSCF4055hd.jpg" alt="Игровые клавиатура и мышь">
+                    </div>
+                </div>
+            </div>
+            <div class="slider-dots" id="slider-dots">
+                </div>
+        </section>
+
+        <section class="home-content">
+            <p>
+                В IT Store вы найдете только оригинальную продукцию с официальной гарантией. 
+                Мы следим за последними новинками и регулярно обновляем наш каталог, 
+                чтобы предложить вам самый актуальный выбор.
+            </p>
+        </section>
+
+        <section id="catalog">
+            <h2>Каталог товаров</h2>
+            
+            <div class="product-features">
+                
+                <div class="feature-box">
+                    <i class="fa-solid fa-truck"></i>
+                    <p>Экспресс-доставка</p>
+                </div>
+                
+                <div class="feature-box">
+                    <i class="fa-solid fa-credit-card"></i>
+                    <p>Кредит и рассрочка</p>
+                </div>
+                
+                <div class="feature-box">
+                    <i class="fa-solid fa-medal"></i>
+                    <p>Официальная гарантия</p>
+                </div>
+                
+                <div class="feature-box">
+                    <i class="fa-solid fa-box-open"></i>
+                    <p>Возврат 14 дней</p>
+                </div>
+                
+            </div>
+            
+            <div class="products">
+                <div class="product-card">
+                    <img src="https://s13emagst.akamaized.net/products/53811/53810638/images/res_c11fb8e8a1eb146a2249b29ec3f764c4.jpg" alt="Lenovo IdeaPad 5">
+                    <h3>Lenovo IdeaPad 5</h3>
+                    <div class="price">45 000 сом</div>
+                    <p><strong>Характеристики:</strong><br>Intel i5, 8ГБ ОЗУ, SSD 256ГБ, экран 15.6"</p>
+                    <button onclick="addToCart('Lenovo IdeaPad 5',45000)">Купить 🛒</button>
+                    <button onclick="quickBuy('Lenovo IdeaPad 5',45000)">Быстрая покупка ⚡</button>
+                </div>
+                
+                <div class="product-card">
+                    <img src="https://tse4.mm.bing.net/th/id/OIP.dK_0S95zh9G_2G3DD_rvHgHaFj?cb=ucfimg2&ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3" alt="MacBook Pro 14">
+                    <h3>MacBook Pro 14"</h3>
+                    <div class="price">120 000 сом</div>
+                    <p><strong>Характеристики:</strong><br>M1 Pro, 16ГБ ОЗУ, SSD 512ГБ, Retina 14"</p>
+                    <button onclick="addToCart('MacBook Pro 14',120000)">Купить 🛒</button>
+                    <button onclick="quickBuy('MacBook Pro 14',120000)">Быстрая покупка ⚡</button>
+                </div>
+                
+                <div class="product-card">
+                    <img src="https://uberdeal.ru/wp-content/uploads/2023/01/Samsung-Galaxy-S23-Ultra.jpeg" alt="Samsung Galaxy S23 Ultra">
+                    <h3>Samsung Galaxy S23 Ultra</h3>
+                    <div class="price">79 000 сом</div>
+                    <p><strong>Характеристики:</strong><br>12/256ГБ, Dynamic AMOLED 2X, S Pen, Камера 200МП.</p>
+                    <button onclick="addToCart('Samsung Galaxy S23 Ultra', 79000)">Купить 🛒</button>
+                    <button onclick="quickBuy('Samsung Galaxy S23 Ultra', 79000)">Быстрая покупка ⚡</button>
+                </div>
+
+                <div class="product-card">
+                    <img src="https://www.apple.com/newsroom/images/2023/09/apple-unveils-iphone-15-pro-and-iphone-15-pro-max/article/Apple-iPhone-15-Pro-lineup-color-lineup-geo-230912_big.jpg.large_2x.jpg" alt="iPhone 15 Pro">
+                    <h3>iPhone 15 Pro</h3>
+                    <div class="price">99 000 сом</div>
+                    <p><strong>Характеристики:</strong><br>128ГБ, Чип A17 Pro, Титановый корпус, Dynamic Island.</p>
+                    <button onclick="addToCart('iPhone 15 Pro', 99000)">Купить 🛒</button>
+                    <button onclick="quickBuy('iPhone 15 Pro', 99000)">Быстрая покупка ⚡</button>
+                </div>
+                
+                <div class="product-card">
+                    <img src="https://ir.ozone.ru/s3/multimedia-1/c1000/6348130081.jpg" alt="Игровая мышь A4Tech">
+                    <h3>Игровая мышь A4Tech</h3>
+                    <div class="price">3 500 сом</div>
+                    <p><strong>Характеристики:</strong><br>16000 DPI, 8 программируемых кнопок, RGB подсветка.</p>
+                    <button onclick="addToCart('Игровая мышь A4Tech', 3500)">Купить 🛒</button>
+                    <button onclick="quickBuy('Игровая мышь A4Tech', 3500)">Быстрая покупка ⚡</button>
+                </div>
+
+                <div class="product-card">
+                    <img src="https://img.telemart.ua/506288-645001/samsung-27-ls27c360-ls27c360eaixci-black.jpg" alt="Монитор Samsung 27">
+                    <h3>Монитор Samsung 27"</h3>
+                    <div class="price">18 000 сом</div>
+                    <p><strong>Характеристики:</strong><br>27 дюймов, IPS, 75 Гц, Full HD, тонкие рамки.</p>
+                    <button onclick="addToCart('Монитор Samsung 27', 18000)">Купить 🛒</button>
+                    <button onclick="quickBuy('Монитор Samsung 27', 18000)">Быстрая покупка ⚡</button>
+                </div>
+                
+                <div class="product-card">
+                    <img src="https://content.onliner.by/news/1100x5616/eee08e9fe698bf3fda8b1f76b9edd489.jpeg" alt="Механическая клавиатура">
+                    <h3>Механическая клавиатура</h3>
+                    <div class="price">6 500 сом</div>
+                    <p><strong>Характеристики:</strong><br>Красные свитчи, компактный дизайн (TKL), USB-C, подсветка.</p>
+                    <button onclick="addToCart('Механическая клавиатура', 6500)">Купить 🛒</button>
+                    <button onclick="quickBuy('Механическая клавиатура', 6500)">Быстрая покупка ⚡</button>
+                </div>
+                
+                <div class="product-card">
+                    <img src="https://cdn.kanobu.ru/r/c43ce11fdc9b1808a9bdec128374c42c/1040x-/u.kanobu.ru/editor/images/59/5ad39d1d-314c-4cb6-bd8d-7d42d3ab32a7.jpg" alt="Веб-камера Logitech">
+                    <h3>Веб-камера Logitech C920</h3>
+                    <div class="price">4 800 сом</div>
+                    <p><strong>Характеристики:</strong><br>Full HD 1080p, автофокус, стерео микрофон, угол обзора 78°.</p>
+                    <button onclick="addToCart('Веб-камера Logitech C920', 4800)">Купить 🛒</button>
+                    <button onclick="quickBuy('Веб-камера Logitech C920', 4800)">Быстрая покупка ⚡</button>
+                </div>
+                
+                <div class="product-card">
+                    <img src="https://m.media-amazon.com/images/I/81fZmxBbQgL.jpg" alt="ASUS ROG Strix G15">
+                    <h3>ASUS ROG Strix G15</h3>
+                    <div class="price">95 000 сом</div>
+                    <p><strong>Характеристики:</strong><br>AMD Ryzen 7, 16ГБ ОЗУ, RTX 3060, экран 15.6" 144Гц</p>
+                    <button onclick="addToCart('ASUS ROG Strix G15',95000)">Купить 🛒</button>
+                    <button onclick="quickBuy('ASUS ROG Strix G15',95000)">Быстрая покупка ⚡</button>
+                </div>
+                
+                <div class="product-card">
+                    <img src="https://ir.ozone.ru/s3/multimedia-1-4/c1000/7722783580.jpg" alt="Внешний SSD Samsung T7 1ТБ">
+                    <h3>Внешний SSD Samsung T7</h3>
+                    <div class="price">12 000 сом</div>
+                    <p><strong>Характеристики:</strong><br>1 ТБ, USB 3.2 Gen 2, скорость до 1050 МБ/с, ударопрочный корпус.</p>
+                    <button onclick="addToCart('Внешний SSD Samsung T7',12000)">Купить 🛒</button>
+                    <button onclick="quickBuy('Внешний SSD Samsung T7',12000)">Быстрая покупка ⚡</button>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="cart">
+            <h2>Корзина</h2>
+            <ul id="cart-items">
+            </ul>
+            <p>Итого: <span id="cart-total">0</span> сом</p>
+            <button onclick="clearCart()">Очистить корзину</button>
+        </section>
+
+        <section id="about">
+            <h2>О нас: Ваш надежный партнер в мире электроники</h2>
+            
+            <p>
+                **IT Store** — это не просто магазин, это команда энтузиастов, увлеченных современными технологиями. Мы начали свою работу в **2020 году** с простой миссией: сделать качественную и надежную электронику доступной для каждого в Кыргызстане.
+            </p>
+
+            <h3>⭐ Наши главные преимущества и ценности:</h3>
+            
+            <ul>
+                <li>
+                    **Официальная гарантия:** Мы работаем только с проверенными поставщиками и являемся официальными партнерами многих мировых брендов (Lenovo, Samsung, Apple и др.). Все товары имеют полную заводскую гарантию.
+                </li>
+                <li>
+                    **Экспертный сервис:** Наша команда консультантов всегда готова помочь вам выбрать идеальный гаджет, соответствующий вашим задачам и бюджету.
+                </li>
+                <li>
+                    **Честные цены:** Мы оптимизируем логистику, чтобы предложить вам лучшую цену без скрытых наценок.
+                </li>
+                <li>
+                    **Клиент превыше всего:** Мы ценим ваше время и доверие, поэтому гарантируем быструю доставку и простое оформление возврата/обмена в течение 14 дней, согласно законодательству.
+                </li>
+            </ul>
+            
+            <p>
+                Присоединяйтесь к тысячам довольных клиентов IT Store и убедитесь сами в качестве нашего сервиса!
+            </p>
+            
+        </section>
+
+        <section id="contacts">
+            <h2>Контакты</h2>
+            <form id="contact-form">
+                <label>Ваше имя:</label>
+                <input type="text" name="name" required>
+                <label>Сообщение:</label>
+                <textarea name="message" required></textarea>
+                <button type="submit">Отправить</button>
+                <div class="success" id="contact-success">Сообщение успешно отправлено! Мы свяжемся с вами в ближайшее время.</div>
+            </form>
+        </section>
+    </main>
+
+    <footer>© 2025 IT Store</footer>
+
+    <div id="auth-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="document.getElementById('auth-modal').style.display='none'">&times;</span>
+            
+            <div id="auth-message" class="auth-message"></div>
+
+            <form id="register-form" class="auth-form" onsubmit="registerUser(event)">
+                <h2>Регистрация</h2>
+                <label for="reg-email">Email:</label>
+                <input type="email" id="reg-email" required>
+                
+                <label for="reg-password">Пароль (минимум 6 символов):</label>
+                <input type="password" id="reg-password" minlength="6" required>
+                
+                <label for="reg-confirm-password">Повторите пароль:</label>
+                <input type="password" id="reg-confirm-password" minlength="6" required>
+                
+                <button type="submit">Зарегистрироваться</button>
+                <div class="switch-auth">
+                    Уже есть аккаунт? <a onclick="showLoginForm()">Войти</a>
+                </div>
+            </form>
+
+            <form id="login-form" class="auth-form" onsubmit="loginUser(event)">
+                <h2>Вход</h2>
+                <label for="login-email">Email:</label>
+                <input type="email" id="login-email" required>
+                
+                <label for="login-password">Пароль:</label>
+                <input type="password" id="login-password" required>
+                
+                <button type="submit">Войти</button>
+                <div class="switch-auth">
+                    Нет аккаунта? <a onclick="showRegisterForm()">Зарегистрироваться</a>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <script>
+        // Инициализация корзины и пользователей из LocalStorage
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+        let total = 0;
+
+        // Элементы DOM для Аутентификации
+        const authModal = document.getElementById('auth-modal');
+        const registerForm = document.getElementById('register-form');
+        const loginForm = document.getElementById('login-form');
+        const authMessage = document.getElementById('auth-message');
+        const authStatusBtn = document.getElementById('auth-status-btn');
+        
+        // --- Логика Слайдера ---
+        let slideIndex = 0;
+        const slidesContainer = document.getElementById('slider-slides');
+        const sliderDots = document.getElementById('slider-dots');
+        let slides = []; // Будет заполнено в window.onload
+
+        function initializeSlider() {
+            slides = document.querySelectorAll('.slide');
+            if (slides.length === 0) return;
+
+            // Создание точек навигации
+            sliderDots.innerHTML = '';
+            for (let i = 0; i < slides.length; i++) {
+                const dot = document.createElement('span');
+                dot.classList.add('dot');
+                dot.onclick = () => showSlide(i);
+                sliderDots.appendChild(dot);
+            }
+
+            showSlide(0); // Показать первый слайд
+            // Автоматическое переключение слайдов каждые 5 секунд
+            setInterval(() => {
+                slideIndex++;
+                if (slideIndex >= slides.length) {
+                    slideIndex = 0;
+                }
+                showSlide(slideIndex);
+            }, 5000); 
+        }
+
+        function showSlide(n) {
+            slideIndex = n;
+            const dots = document.querySelectorAll('.dot');
+            
+            const slideWidth = slides[0].clientWidth;
+            slidesContainer.style.transform = `translateX(-${slideIndex * slideWidth}px)`;
+            
+            dots.forEach(dot => dot.classList.remove('active'));
+            if (dots[slideIndex]) {
+                 dots[slideIndex].classList.add('active');
+            }
+        }
+        
+        // --- Инициализация ---
+        window.onload = function() {
+            initializeSlider(); // Запуск слайдера
+            checkLoginStatus();
+            updateCart();
+            document.getElementById('contact-form').addEventListener('submit', handleContactForm);
+            
+            // Пересчитываем положение слайдера при изменении размера окна
+             window.addEventListener('resize', () => showSlide(slideIndex));
+        };
+        
+        // --- Логика Корзины ---
+
+        function updateCart() {
+            const cartList = document.getElementById('cart-items');
+            const cartTotal = document.getElementById('cart-total');
+            const cartCount = document.getElementById('cart-count');
+            
+            cartList.innerHTML = '';
+            total = 0;
+            
+            const groupedCart = cart.reduce((acc, item) => {
+                const key = item.name;
+                if (!acc[key]) {
+                    acc[key] = { ...item, quantity: 0 };
+                }
+                acc[key].quantity++;
+                return acc;
+            }, {});
+
+            Object.values(groupedCart).forEach(item => {
+                const listItem = document.createElement('li');
+                listItem.className = 'cart-item';
+                
+                const totalItemPrice = item.price * item.quantity;
+                total += totalItemPrice;
+                
+                listItem.innerHTML = `
+                    <span>${item.name} (${item.quantity} шт.)</span>
+                    <span>${totalItemPrice.toLocaleString('ru-RU')} сом</span>
+                    <button class="remove-btn" onclick="removeFromCart('${item.name}')">Удалить 🗑️</button>
+                `;
+                cartList.appendChild(listItem);
+            });
+            
+            cartTotal.textContent = total.toLocaleString('ru-RU');
+            cartCount.textContent = `🛒 ${cart.length}`;
+            localStorage.setItem('cart', JSON.stringify(cart));
+        }
+
+        function addToCart(name, price) {
+            cart.push({ name, price });
+            updateCart();
+            alert(`Товар "${name}" добавлен в корзину.`);
+            document.getElementById('cart').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function removeFromCart(name) {
+            const index = cart.findIndex(item => item.name === name);
+            if (index > -1) {
+                cart.splice(index, 1); 
+                updateCart();
+                alert(`Одна единица товара "${name}" удалена.`);
+            }
+        }
+
+        function clearCart() {
+            if (cart.length === 0) {
+                alert('Корзина уже пуста!');
+                return;
+            }
+            if (confirm('Вы уверены, что хотите очистить корзину?')) {
+                cart = [];
+                updateCart();
+                alert('Корзина очищена.');
+            }
+        }
+        
+        function quickBuy(name, price) {
+            if (!localStorage.getItem('currentUser')) {
+                alert("Для быстрой покупки, пожалуйста, сначала войдите или зарегистрируйтесь!");
+                showAuthModal();
+                return;
+            }
+            
+            const currentUserEmail = JSON.parse(localStorage.getItem('currentUser')).email;
+            
+            const purchaseDetails = `
+                Товар: ${name}
+                Цена: ${price.toLocaleString('ru-RU')} сом
+                Покупатель: ${currentUserEmail}
+            `;
+            alert(`Заказ на "${name}" принят! Менеджер свяжется с вами по почте ${currentUserEmail} для подтверждения.`);
+        }
+
+        // --- Логика Контактной Формы ---
+        function handleContactForm(event) {
+            event.preventDefault(); 
+            const form = event.target;
+            const name = form.elements.name.value;
+            const message = form.elements.message.value;
+            
+            console.log(`Отправка сообщения:\nИмя: ${name}\nСообщение: ${message}`);
+            
+            const successMessage = document.getElementById('contact-success');
+            successMessage.style.display = 'block';
+            form.reset(); 
+            
+            setTimeout(() => {
+                successMessage.style.display = 'none';
+            }, 5000);
+        }
+
+        // --- Логика Аутентификации (без изменений) ---
+
+        function showAuthMessage(message, type) {
+            authMessage.textContent = message;
+            authMessage.className = `auth-message ${type}`;
+            authMessage.style.display = 'block';
+            setTimeout(() => {
+                authMessage.style.display = 'none';
+            }, 3000);
+        }
+
+        function showAuthModal() {
+            authMessage.style.display = 'none';
+            
+            if (localStorage.getItem('currentUser')) {
+                if (confirm("Вы уже вошли. Выйти из аккаунта?")) {
+                    logoutUser();
+                }
+            } else {
+                showLoginForm();
+                authModal.style.display = 'block';
+            }
+        }
+
+        function showLoginForm() {
+            registerForm.style.display = 'none';
+            loginForm.style.display = 'block';
+            authMessage.style.display = 'none';
+        }
+
+        function showRegisterForm() {
+            loginForm.style.display = 'none';
+            registerForm.style.display = 'block';
+            authMessage.style.display = 'none';
+        }
+        
+        function checkLoginStatus() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            
+            if (currentUser) {
+                authStatusBtn.textContent = `Выйти (${currentUser.email})`;
+                authStatusBtn.classList.add('logged-in-btn');
+                authStatusBtn.onclick = showAuthModal; 
+            } else {
+                authStatusBtn.textContent = 'Войти / Регистрация';
+                authStatusBtn.classList.remove('logged-in-btn');
+                authStatusBtn.onclick = showAuthModal;
+            }
+        }
+
+        function registerUser(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+            const confirmPassword = document.getElementById('reg-confirm-password').value;
+            
+            if (password !== confirmPassword) {
+                showAuthMessage('Пароли не совпадают!', 'error');
+                return;
+            }
+            
+            if (users.find(user => user.email === email)) {
+                showAuthMessage('Пользователь с таким Email уже существует.', 'error');
+                return;
+            }
+            
+            const newUser = { email: email, password: password };
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            showAuthMessage('Регистрация успешна! Теперь вы можете войти.', 'success');
+            
+            setTimeout(showLoginForm, 1500); 
+        }
+
+        function loginUser(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                showAuthMessage('Вход успешен! Добро пожаловать.', 'success');
+                
+                setTimeout(() => {
+                    authModal.style.display = 'none';
+                    checkLoginStatus();
+                }, 1500);
+                
+            } else {
+                showAuthMessage('Неверный Email или Пароль.', 'error');
+            }
+        }
+
+        function logoutUser() {
+            localStorage.removeItem('currentUser');
+            checkLoginStatus();
+            alert('Вы успешно вышли из системы.');
+            authModal.style.display = 'none'; 
+        }
+
+        window.onclick = function(event) {
+            if (event.target == authModal) {
+                authModal.style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>
